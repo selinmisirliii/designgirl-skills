@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>designgirl.agents skill'leri</title>
+<meta name="description" content="Videolarda anlattığım AI yardımcılarının dosyaları.">
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Nunito;src:url(font/nunito-sans-latin-ext-wght-normal.woff2);font-weight:200 1000;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Nunito;src:url(font/nunito-sans-latin-wght-normal.woff2);font-weight:200 1000;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:Figtree;src:url(font/figtree-latin-ext-wght-normal.woff2);font-weight:300 900;font-display:swap;unicode-range:U+0100-02FF,U+1E00-1EFF,U+20A0-20CF}
+@font-face{font-family:Figtree;src:url(font/figtree-latin-wght-normal.woff2);font-weight:300 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+:root{--kagit:#F6F6F3;--gok:#A9C9EC;--gece:#1D2F5F;--kahve:#33201B;--bordo:#5B1222;--tereyagi:#F0E38C}
+*{box-sizing:border-box}
+body{margin:0;color:var(--kahve);font:400 1.0625rem/1.6 Figtree,sans-serif;background:
+ radial-gradient(70rem 44rem at 100% -8rem,var(--gok),transparent 70%),
+ radial-gradient(46rem 34rem at -12rem 30rem,#f0e38c99,transparent 70%),
+ radial-gradient(26rem 24rem at calc(100% + 8rem) 46rem,#5b12222e,transparent 70%),var(--kagit);background-repeat:no-repeat}
+main{max-width:46rem;margin:0 auto;padding:1.75rem 1.5rem 4rem}
+.hesap{margin:0;font-weight:600}
+a{color:var(--gece)}
+h1,h2,.ne{font-family:Nunito,sans-serif;text-wrap:balance}
+h1{font-size:clamp(2.6rem,10.5vw,4.75rem);line-height:1.06;font-weight:700;letter-spacing:-.025em;margin:clamp(4rem,14vw,7rem) 0 1.75rem}
+.kalem{position:relative;display:inline-block;white-space:nowrap}
+.kalem svg{position:absolute;left:-2%;bottom:-.2em;width:104%;height:.26em;overflow:visible}
+.kalem path{fill:none;stroke:var(--bordo);stroke-width:5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.giris{max-width:34rem;margin:0;font-size:1.1875rem}
+article{margin-top:clamp(3.5rem,10vw,5rem)}
+h2{font-size:clamp(1.75rem,6vw,2.35rem);line-height:1.15;font-weight:700;letter-spacing:-.015em;margin:0 0 .6rem}
+.ne{font-size:1.25rem;line-height:1.45;margin:0;max-width:36rem;text-wrap:pretty}
+.ince{margin:.7rem 0 0;max-width:36rem}
+.islem{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:center;margin:1.25rem 0 .5rem}
+.indir,button{font:600 1.0625rem/1.2 Figtree,sans-serif;min-height:3rem;display:inline-flex;align-items:center;cursor:pointer}
+.indir{background:var(--gece);color:#fff;text-decoration:none;padding:0 1.4rem;border-radius:1.5rem}
+.indir:hover{background:#142247}
+button{background:none;border:0;padding:0 .25rem;color:var(--gece);text-decoration:underline;text-underline-offset:.25em}
+summary{cursor:pointer;padding:.6rem 0;width:fit-content}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 .9375rem/1.6 Figtree,sans-serif;max-height:24rem;overflow:auto;margin:.25rem 0 0;padding-left:1.1rem;border-left:3px solid var(--bordo)}
+.kurulum{margin-top:clamp(4.5rem,13vw,7rem)}
+ol{padding-left:1.4rem;margin:1rem 0 0;max-width:36rem}
+li{padding-left:.4rem;margin-bottom:.7rem}
+li::marker{font-weight:700;color:var(--bordo)}
+code{font:inherit;font-weight:600}
+.not{max-width:36rem}
+:focus-visible{outline:3px solid var(--bordo);outline-offset:3px;border-radius:.4rem}
+</style>
+</head>
+<body>
+<main>
+<p class="hesap">designgirl.agents</p>
+<h1>Yoruma SKILL yazdın, <span class="kalem">hepsi burada<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C60 4 128 3 188 6c42 2 78 3 109-1"/></svg></span></h1>
+<p class="giris">Skill, AI’a bir işi nasıl yapacağını anlatan tarif dosyası. Videolarda anlattıklarımın hepsi bu sayfada, yenisi çıktıkça en üste ekliyorum.</p>
+<p class="ne bos">İlk dosya hazırlanıyor. Çıkınca bu sayfada olacak, linki kaydet.</p>
+<section class="kurulum">
+<h2>Nasıl kurulur?</h2>
+<p class="not">Claude Code ve ona bağlı Figma MCP gerekiyor, yani bu kısım bilgisayarda. Telefondaysan sayfanın linkini kendine gönder.</p>
+<ol>
+<li>Projenin içinde <code>.claude/skills</code> klasörünü aç, onun içine de dosyayla aynı adda bir klasör ekle.</li>
+<li>Dosyayı o klasöre koy ve adını <code>SKILL.md</code> yap.</li>
+<li>Claude Code’u o projede aç, Figma ekranının linkini ver ve ne istediğini yaz.</li>
+</ol>
+<p class="not">Takıldığın yer olursa <a href="https://www.instagram.com/designgirl.agents/">Instagram’dan</a> yaz.</p>
+</section>
+</main>
+<script>
+document.querySelectorAll('[data-kopya]').forEach(b => b.addEventListener('click', async () => {
+  const kutu = b.closest('article').querySelector('details')
+  try { await navigator.clipboard.writeText(kutu.querySelector('pre').textContent); b.textContent = 'Kopyalandı' }
+  catch { kutu.open = true; b.textContent = 'Kopyalanamadı, metni aşağıdan seç' }
+  setTimeout(() => { b.textContent = 'Metni kopyala' }, 4000)
+}))
+</script>
+</body>
+</html>
