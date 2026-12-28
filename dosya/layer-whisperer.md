@@ -1,15 +1,15 @@
 ---
-name: layer-isimleri
+name: layer-whisperer
 description: Bir Figma ekranındaki "Frame 427" gibi layer isimlerini kurallı isimlere çevirir. Önce eski ve yeni isimleri tablo olarak gösterir, onaydan sonra değiştirir. Ekran developer'a gitmeden önce kullan. Component ya da değişken adı değiştirmek için kullanma.
 compatibility: Figma MCP sunucusu bağlı olmalı. İsimleri Figma'da değiştirebilmesi için dosyada düzenleme yetkisi ve sunucunun yazma aracı gerekir; yoksa yalnızca tabloyu verir.
 ---
 
-# Layer isimleri
+# Layer Whisperer
 
 Dağınık layer isimleri için öneri çıkarır. Kullanıcı baştan "sormadan değiştir" demedikçe, onay almadan dosyada hiçbir şeyi değiştirmez.
 
 ## Kurulum
-1. Projenin içinde `.claude/skills/layer-isimleri/` klasörünü aç ve bu dosyayı `SKILL.md` adıyla içine koy.
+1. Projenin içinde `.claude/skills/layer-whisperer/` klasörünü aç ve bu dosyayı `SKILL.md` adıyla içine koy.
 2. Claude Code'u o projede aç, Figma ekranının linkini ver ve "layer isimlerini düzelt" yaz.
 
 ## İsim kuralları
