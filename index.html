@@ -51,15 +51,118 @@ code{font:inherit;font-weight:600}
 <p class="hesap">designgirl.agents</p>
 <h1>Yoruma SKILL yazdın, <span class="kalem">hepsi burada<svg viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10C60 4 128 3 188 6c42 2 78 3 109-1"/></svg></span></h1>
 <p class="giris">Skill, AI’a bir işi nasıl yapacağını anlatan tarif dosyası. Videolarda anlattıklarımın hepsi bu sayfada, yenisi çıktıkça en üste ekliyorum.</p>
+<article id="contrast-police">
+  <h2>Contrast Police</h2>
+  <p class="ne">Okunması zor yazıları bulur, yerine dosyandaki renklerden en yakın olanını önerir. Renkleri kendisi değiştirmez.</p>
+  <p class="ince">10 Ocak videosundan. Kurduktan sonra Figma’da ekranını seçip “bunu kontrol et” yaz.</p>
+  <p class="islem"><a class="indir" href="dosya/contrast-police.md" download>Dosyayı indir</a><button type="button" data-kopya>Metni kopyala</button></p>
+  <details><summary>Dosyada ne yazıyor?</summary><pre tabindex="0">---
+name: contrast-police
+description: Bir Figma ekranındaki yazıların kontrast oranını hesaplar, WCAG 2.2 AA sınırının altında kalanları listeler ve paletten en yakın rengi önerir. Kullanıcı Figma'da ekranı seçip &quot;bunu kontrol et&quot; ya da &quot;kontrastı kontrol et&quot; deyince kullan. Tam bir erişilebilirlik denetimi yerine geçmez.
+compatibility: Figma'nın kendi agent'ında ya da Figma desktop MCP sunucusu bağlı Claude Code'da çalışır. Yalnızca ekran görüntüsü verilirse renkler tahminidir ve sonuç kesin sayılmaz.
+---
+
+# Contrast Police
+
+Yazıların okunup okunmadığını hesapla kontrol eder. Dosyada hiçbir rengi değiştirmez.
+
+## Kurulum
+**Figma'nın içinde (en kolayı):**
+1. Figma'da dosyanı aç, Agents panelindeki yazı kutusundan Skills &gt; Add skill &gt; Upload a file de ve bu dosyayı seç.
+2. Bundan sonra ekranı seçip kutuya &quot;bunu kontrol et&quot; yaz. Skill kendiliğinden devreye girmezse başına `/contrast-police` ekle.
+
+Figma'nın agent'ı AI kredisi harcar.
+
+**Claude Code'da:**
+1. Bu dosyayı projende `.claude/skills/contrast-police/SKILL.md` olarak kaydet.
+2. Figma masaüstü uygulamasında Dev Mode'a geç (Shift+D), sağ panelden desktop MCP sunucusunu aç. Terminalde bir kez `claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp` yaz, Claude Code'u yeniden aç. Dev ya da Full koltuk gerekir.
+3. Ekranı Figma'da seç, &quot;bunu kontrol et&quot; yaz.
+
+## Hangi ekran?
+Kullanıcı &quot;bunu&quot; deyince Figma'da seçili olan ekranı kastediyor, link isteme.
+1. Seçili katmanı oku. Claude Code'daysan bunu Figma desktop sunucusundan, node adı vermeden yap. Hangi ekranı aldığını tek satırla yaz ve devam et.
+2. Hiçbir şey seçili değilse ya da seçim tek bir ekranı göstermiyorsa tahmin etme: &quot;Figma'da ekranı seçip yeniden yazar mısın?&quot; de. Kullanıcı kendisi link ya da ekran görüntüsü verirse onu kullan.
+
+## Sınırlar (WCAG 2.2 AA, 1.4.3)
+- Normal yazı: en az 4,5:1.
+- Büyük yazı: en az 3:1. Büyük yazı 24 px ve üstü ya da kalın 18,5 px ve üstüdür.
+- Oran yuvarlanmaz: 4,49 geçmez.
+- İkon gibi kullanılan karakterler (★, +, −) yazı sayılmaz. Bilgi taşıyor ya da bir düğmeyi tanıtıyorsa en az 3:1 (WCAG 1.4.11).
+- Pasif butonlar, logolar ve süs amaçlı yazılar bu kuralın dışında. Listeye alma, altta ayrıca say.
+
+## Adımlar
+1. Seçili ekranda her yazının rengini, saydamlığını, boyutunu, kalınlığını ve arkasındaki zemini oku. Yazıda ya da zeminde saydamlık varsa önce görünen rengi hesapla.
+2. Oranı kod çalıştırarak hesapla, göz kararı yazma. Kod çalıştıramıyorsan aşağıdaki formülü adım adım uygula ve sonucun başına &quot;yaklaşık&quot; yaz. Her kanal için c = değer / 255; c 0,04045'ten küçük ya da eşitse c / 12,92, değilse ((c + 0,055) / 1,055)^2,4. Parlaklık L = 0,2126 R + 0,7152 G + 0,0722 B. Oran = (açık L + 0,05) / (koyu L + 0,05).
+3. Sınırın altında kalan her yazı için sınırı geçen en yakın rengi öner. Önce bu ekranda kullanılan renklere, sonra dosyadaki renk stillerine ve değişkenlere bak; dosyada başka markanın renkleri varsa onları önerme. En yakın, aynı renk ailesinde açıklığı en az değişendir. Uygunu yoksa &quot;palette yok&quot; yaz, yeni renk uydurma.
+4. Fotoğraf, video ya da renk geçişi üstündeki yazıyı hesaplama. &quot;Gözle bak&quot; listesine koy.
+
+## Çıktı
+Tablo: Yazı | Şu anki oran | Gereken | Öneri ve yeni oran. En düşük oran üstte, aynı stildeki yazılar tek satırda. Altında &quot;Gözle bak&quot; listesi ve kontrol dışı bıraktıkların.
+
+Sınırın altında yazı çıkmadıysa bunu açıkça söyle, bulgu uydurma. `edge-case-hunter` da kuruluysa sonunda eksik hâlleri de bakmamı ister misin diye sor.
+
+Hangi yazının değişeceğine designer karar verir.
+</pre></details>
+</article>
+<article id="edge-case-hunter">
+  <h2>Edge Case Hunter</h2>
+  <p class="ne">Çizmeyi unuttuğun boş, hata ve yükleniyor ekranlarını önem sırasıyla listeler. Hangisini çizeceğine sen karar verirsin.</p>
+  <p class="ince">6 Ocak videosundan. Kurduktan sonra Figma’da ekranını seçip “bunu kontrol et” yaz.</p>
+  <p class="islem"><a class="indir" href="dosya/edge-case-hunter.md" download>Dosyayı indir</a><button type="button" data-kopya>Metni kopyala</button></p>
+  <details><summary>Dosyada ne yazıyor?</summary><pre tabindex="0">---
+name: edge-case-hunter
+description: Bir Figma ekranının çizilmemiş hâllerini (boş, yükleniyor, hata, uzun metin, yetki yok) bulur ve önem sırasıyla listeler. Kullanıcı Figma'da ekranı seçip &quot;bunu kontrol et&quot; ya da &quot;eksik ekranları bul&quot; deyince kullan. Yeni ekran çizmek için kullanma.
+compatibility: Figma'nın kendi agent'ında ya da Figma desktop MCP sunucusu bağlı Claude Code'da çalışır. İkisi de yoksa ekran görüntüsüyle çalışır.
+---
+
+# Edge Case Hunter
+
+Ekranın çizilmemiş hâllerini sorar. Çizim yapmaz, dosyada hiçbir şeyi değiştirmez.
+
+## Kurulum
+**Figma'nın içinde (en kolayı):**
+1. Figma'da dosyanı aç, Agents panelindeki yazı kutusundan Skills &gt; Add skill &gt; Upload a file de ve bu dosyayı seç.
+2. Bundan sonra ekranı seçip kutuya &quot;bunu kontrol et&quot; yaz. Skill kendiliğinden devreye girmezse başına `/edge-case-hunter` ekle.
+
+Figma'nın agent'ı AI kredisi harcar.
+
+**Claude Code'da:**
+1. Bu dosyayı projende `.claude/skills/edge-case-hunter/SKILL.md` olarak kaydet.
+2. Figma masaüstü uygulamasında Dev Mode'a geç (Shift+D), sağ panelden desktop MCP sunucusunu aç. Terminalde bir kez `claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp` yaz, Claude Code'u yeniden aç. Dev ya da Full koltuk gerekir.
+3. Ekranı Figma'da seç, &quot;bunu kontrol et&quot; yaz.
+
+## Hangi ekran?
+Kullanıcı &quot;bunu&quot; deyince Figma'da seçili olan ekranı kastediyor, link isteme.
+1. Seçili katmanı oku. Claude Code'daysan bunu Figma desktop sunucusundan, node adı vermeden yap. Hangi ekranı aldığını tek satırla yaz ve devam et.
+2. Hiçbir şey seçili değilse ya da seçim tek bir ekranı göstermiyorsa tahmin etme: &quot;Figma'da ekranı seçip yeniden yazar mısın?&quot; de. Kullanıcı kendisi link ya da ekran görüntüsü verirse onu kullan.
+
+## Adımlar
+1. Seçili ekranı oku. Aynı sayfadaki diğer frame'leri de okuyabiliyorsan oku; okuyamıyorsan hangi hâllerin zaten çizildiğini listenin altında sor.
+2. Ekrandaki her veri alanını, listeyi, formu ve butonu çıkar.
+3. Her biri için sor:
+   - Hiç veri yoksa ne görünecek? İlk kullanım ile &quot;sonuç bulunamadı&quot; aynı mı?
+   - Yüklenirken ne görünecek?
+   - İnternet giderse ya da işlem başarısız olursa?
+   - Metin çok uzunsa, sayı çok büyükse, görsel yoksa?
+   - Kullanıcının yetkisi yoksa ya da oturumu kapandıysa?
+   - Seçim kaldırılırsa ya da son öğe silinirse? Silineni geri alabiliyor mu?
+4. Sayfada zaten çizilmiş hâlleri listeden çıkar.
+
+## Çıktı
+Tablo: Alan | Eksik hâl | Kullanıcı ne yaşar | Önem. En fazla 10 satır, önemlisi üstte. Yüksek: kullanıcı işini bitiremez ya da para kaybeder. Orta: bitirir ama takılır. Düşük: görüntü bozulur. Altına &quot;Bunlara gerek olmayabilir&quot; diye emin olamadıklarını yaz.
+
+Hangisinin çizileceğine designer karar verir. İstemeden ekran üretme.
+</pre></details>
+</article>
 <article id="layer-whisperer">
   <h2>Layer Whisperer</h2>
   <p class="ne">Frame 427 gibi isimleri ne işe yaradığını söyleyen isimlere çevirir. Önce listeyi gösterir, sen tamam demeden dosyanda bir şey değiştirmez.</p>
-  <p class="ince">2 Ocak videosundan. Kurduktan sonra ekranının linkiyle birlikte “layer isimlerini düzelt” yaz.</p>
+  <p class="ince">2 Ocak videosundan. Kurduktan sonra Figma’da ekranını seçip “bunun layer isimlerini düzelt” yaz.</p>
   <p class="islem"><a class="indir" href="dosya/layer-whisperer.md" download>Dosyayı indir</a><button type="button" data-kopya>Metni kopyala</button></p>
   <details><summary>Dosyada ne yazıyor?</summary><pre tabindex="0">---
 name: layer-whisperer
-description: Bir Figma ekranındaki &quot;Frame 427&quot; gibi layer isimlerini kurallı isimlere çevirir. Önce eski ve yeni isimleri tablo olarak gösterir, onaydan sonra değiştirir. Ekran developer'a gitmeden önce kullan. Component ya da değişken adı değiştirmek için kullanma.
-compatibility: Figma MCP sunucusu bağlı olmalı. İsimleri Figma'da değiştirebilmesi için dosyada düzenleme yetkisi ve sunucunun yazma aracı gerekir; yoksa yalnızca tabloyu verir.
+description: Bir Figma ekranındaki &quot;Frame 427&quot; gibi layer isimlerini kurallı isimlere çevirir. Önce eski ve yeni isimleri tablo olarak gösterir, onaydan sonra değiştirir. Kullanıcı Figma'da ekranı seçip &quot;bunun layer isimlerini düzelt&quot; deyince kullan. Component ya da değişken adı değiştirmek için kullanma.
+compatibility: Figma'nın kendi agent'ında çalışır. Claude Code'da seçimi okumak için Figma desktop, isimleri değiştirmek için uzak Figma MCP sunucusu gerekir. Düzenleme yetkisi yoksa yalnızca tabloyu verir.
 ---
 
 # Layer Whisperer
@@ -67,8 +170,23 @@ compatibility: Figma MCP sunucusu bağlı olmalı. İsimleri Figma'da değiştir
 Dağınık layer isimleri için öneri çıkarır. Kullanıcı baştan &quot;sormadan değiştir&quot; demedikçe, onay almadan dosyada hiçbir şeyi değiştirmez.
 
 ## Kurulum
-1. Projenin içinde `.claude/skills/layer-whisperer/` klasörünü aç ve bu dosyayı `SKILL.md` adıyla içine koy.
-2. Claude Code'u o projede aç, Figma ekranının linkini ver ve &quot;layer isimlerini düzelt&quot; yaz.
+**Figma'nın içinde (en kolayı):**
+1. Figma'da dosyanı aç, Agents panelindeki yazı kutusundan Skills &gt; Add skill &gt; Upload a file de ve bu dosyayı seç.
+2. Bundan sonra ekranı seçip kutuya &quot;bunun layer isimlerini düzelt&quot; yaz. Skill kendiliğinden devreye girmezse başına `/layer-whisperer` ekle.
+
+Figma'nın agent'ı AI kredisi harcar. Dosyada değişiklik yapabilmesi için Full koltuk ve düzenleme yetkisi gerekir.
+
+**Claude Code'da:**
+1. Bu dosyayı projende `.claude/skills/layer-whisperer/SKILL.md` olarak kaydet.
+2. Figma masaüstü uygulamasında Dev Mode'a geç (Shift+D), sağ panelden desktop MCP sunucusunu aç. Terminalde bir kez `claude mcp add --transport http figma-desktop http://127.0.0.1:3845/mcp` yaz, Claude Code'u yeniden aç. Dev ya da Full koltuk gerekir.
+3. Ekranı Figma'da seç, &quot;bunun layer isimlerini düzelt&quot; yaz.
+4. Desktop sunucusu yalnızca okur. Claude Code'un dosyada değişiklik yapması için uzak Figma MCP sunucusunu da bağla ve dosyanın linkini projedeki `CLAUDE.md` dosyasına bir kez `Figma dosyası: …` diye yaz.
+
+## Hangi ekran?
+Kullanıcı &quot;bunu&quot; deyince Figma'da seçili olan ekranı kastediyor, link isteme.
+1. Seçili katmanı oku. Claude Code'daysan bunu Figma desktop sunucusundan, node adı vermeden yap. Hangi ekranı aldığını tek satırla yaz ve devam et.
+2. Hiçbir şey seçili değilse ya da seçim tek bir ekranı göstermiyorsa tahmin etme: &quot;Figma'da ekranı seçip yeniden yazar mısın?&quot; de. Kullanıcı kendisi link ya da ekran görüntüsü verirse onu kullan.
+3. Claude Code'daysan değişikliği `Figma dosyası:` satırındaki dosyada uzak sunucuyla yap. Yazmadan önce ekranın adının iki tarafta aynı olduğunu kontrol et; değilse dur ve sor. Satır yoksa dosyanın linkini bir kez iste.
 
 ## İsim kuralları
 Ekibinin kuralı varsa bu listeyi onunla değiştir.
@@ -78,15 +196,15 @@ Ekibinin kuralı varsa bu listeyi onunla değiştir.
 - Dosyada kullanılan dil hangisiyse isimler de o dilde olur.
 
 ## Adımlar
-1. Linkteki frame'i ve içindeki layer'ları oku. Link tek bir ekranı göstermiyorsa hangisi olduğunu sor.
+1. Seçili frame'i ve içindeki layer'ları oku.
 2. Yalnızca varsayılan isimleri seç: Frame, Group, Rectangle, Ellipse, Vector, sonunda sayı ya da &quot;copy&quot; olanlar ve başka araçtan aktarılınca gelen Container, Text, Button, Paragraph gibi genel adlar. İnsan eliyle verilmiş isimlere dokunma.
-3. Component instance'larının içine girme, gizli ve kilitli layer'ları listeye alma.
+3. İkonun içindeki çizim parçalarını (Vector) tek tek adlandırma, ikonun kendisini adlandırman yeterli. Component instance'larının içine girme, gizli ve kilitli layer'ları listeye alma.
 4. Her layer için içeriğine ve ekrandaki yerine bakarak isim öner. Ne olduğunu anlayamadığını tahmin etme, &quot;Emin değilim&quot; bölümüne koy.
 5. Tabloyu göster ve dur. &quot;Tamam&quot; gelmeden devam etme. Kullanıcı baştan &quot;sormadan değiştir&quot; dediyse beklemeden 6. adıma geç, tabloyu sonunda ver.
 6. Onaydan sonra yalnızca tablodaki isimleri değiştir, sonra kaç layer değiştiğini yaz. Yazma aracı yoksa değiştiremediğini söyle, tabloyu bırak.
 
 ## Çıktı
-Tablo: Şu anki isim | Önerilen isim | Nerede. Altında &quot;Emin değilim&quot; listesi, her satırda tek soru.
+Tablo: Şu anki isim | Önerilen isim | Nerede. Tekrar eden kartları tek satırda topla ve kaç kez geçtiğini yaz. Altında &quot;Emin değilim&quot; listesi, her satırda tek soru.
 
 ## Yapma
 - Layer silme, taşıma, gruplama ya da stilini değiştirme.
@@ -95,12 +213,13 @@ Tablo: Şu anki isim | Önerilen isim | Nerede. Altında &quot;Emin değilim&quo
 </article>
 <section class="kurulum">
 <h2>Nasıl kurulur?</h2>
-<p class="not">Claude Code ve ona bağlı Figma MCP gerekiyor, yani bu kısım bilgisayarda. Telefondaysan sayfanın linkini kendine gönder.</p>
+<p class="not">Bilgisayarda, Figma’nın içinde kuruluyor. Telefondaysan sayfanın linkini kendine gönder.</p>
 <ol>
-<li>Projenin içinde <code>.claude/skills</code> klasörünü aç, onun içine de dosyayla aynı adda bir klasör ekle.</li>
-<li>Dosyayı o klasöre koy ve adını <code>SKILL.md</code> yap.</li>
-<li>Claude Code’u o projede aç, Figma ekranının linkini ver ve ne istediğini yaz.</li>
+<li>Dosyayı indir. Figma’da kendi dosyanı aç, Agents panelindeki yazı kutusundan <code>Skills</code>, sonra <code>Add skill</code> de ve dosyayı yükle.</li>
+<li>Kontrol ettireceğin ekranı seç, kutuya ne istediğini yaz. Link vermen gerekmiyor.</li>
+<li>Skill kendiliğinden başlamazsa adını başına ekle, mesela <code>/layer-whisperer</code>.</li>
 </ol>
+<p class="not">Figma’nın agent’ı AI kredisi harcıyor. Claude Code kullanıyorsan onun kurulumu dosyanın içinde yazıyor.</p>
 <p class="not">Takıldığın yer olursa <a href="https://www.instagram.com/designgirl.agents/">Instagram’dan</a> yaz.</p>
 </section>
 </main>
